@@ -23,14 +23,37 @@ async def test_ready_endpoint(client: AsyncClient) -> None:
 
     data = response.json()
     assert data["status"] == "ok"
-    assert len(data["checks"]) == 2
+    assert len(data["checks"]) == 4
 
     check_names = {c["name"] for c in data["checks"]}
-    assert check_names == {"postgres", "redis"}
+    assert check_names == {"postgres", "redis", "storage", "pose_model"}
 
     for check in data["checks"]:
         assert check["status"] == "ok"
         assert check["latency_ms"] is not None
+
+
+@pytest.mark.asyncio
+async def test_ready_endpoint_degraded(
+    client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Force postgres check to fail
+    from unittest.mock import AsyncMock
+
+    monkeypatch.setattr(
+        "app.api.routes.health.check_database_connection",
+        AsyncMock(side_effect=RuntimeError("DB Connection Lost")),
+    )
+
+    response = await client.get("/ready")
+    assert response.status_code == 503
+
+    data = response.json()
+    assert data["status"] == "degraded"
+    checks = {c["name"]: c for c in data["checks"]}
+    assert checks["postgres"]["status"] == "fail"
+    assert "DB Connection Lost" in checks["postgres"]["message"]
 
 
 @pytest.mark.asyncio

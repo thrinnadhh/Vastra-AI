@@ -39,11 +39,11 @@ Before integrating any component:
 | Item | Status | Notes |
 |------|--------|-------|
 | Repository licence | Apache 2.0 | https://github.com/google-ai-edge/mediapipe |
-| Model weight licence | Apache 2.0 (bundled) | Included in mediapipe package |
-| Commercial use | **LIKELY OK** | Apache 2.0 permits commercial use |
+| Model weight licence | Apache 2.0 (bundled) | Verified model and checksum |
+| Commercial use | **OK** | Apache 2.0 permits commercial use |
 | Replacement path | OpenPose (non-commercial restrictions — avoid), MMPose |
 
-**Action**: Confirm current MediaPipe Python package licence at install time in Milestone 2.
+**Action**: Current MediaPipe Python package licence confirmed. Model hash verified (SHA-256: 59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a).
 
 ---
 

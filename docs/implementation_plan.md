@@ -36,19 +36,22 @@
 
 ---
 
-## Milestone 2 — Image Validation
+## Milestone 2 — Image Validation ✅ (Current)
 
 **Goal**: CPU-only validation APIs for customer and garment photos.
 
-| Task | Details |
-|------|---------|
-| Customer validator | MediaPipe Pose: single person, full body, feet, head, front-facing |
-| Garment validator | Resolution, cropping, category detection stub |
-| Blur detection | Laplacian variance via OpenCV |
-| Lighting detection | Histogram analysis |
-| API routes | `POST /v1/images/customer/validate`, `POST /v1/images/garment/validate` |
-| Error codes | `BODY_CROPPED`, `MULTIPLE_PEOPLE_DETECTED`, `LOW_LIGHT`, `IMAGE_BLURRED` |
-| Tests | Fixtures with synthetic images; invalid input scenarios |
+| Task | Status | Details |
+|------|--------|---------|
+| Customer validator | Done | MediaPipe Pose: single person, full body, feet, head, front-facing |
+| Garment validator | Done | Resolution, cropping, category detection stub |
+| Blur detection | Done | Laplacian variance via OpenCV |
+| Lighting detection | Done | Histogram analysis |
+| API routes | Done | `POST /v1/images/customer/validate`, `POST /v1/images/garment/validate` |
+| Error codes | Done | `BODY_CROPPED`, `MULTIPLE_PEOPLE_DETECTED`, `LOW_LIGHT`, `IMAGE_BLURRED` |
+| Tests | Done | Fixtures with synthetic images; invalid input scenarios |
+| Upload security limits | Done | Max size, allowed MIME types, max width/height/pixels |
+| Async thread pool offloading | Done | CPU-heavy OpenCV and MediaPipe run in thread pools |
+| Checksum verification | Done | SHA-256 validation for MediaPipe model |
 
 **Dependencies**: MediaPipe, OpenCV (CPU only).
 

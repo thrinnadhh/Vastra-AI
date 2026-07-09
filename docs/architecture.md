@@ -141,17 +141,16 @@ Product categories (e.g. `MEN_SHIRT`, `JEANS`) map to try-on model categories (`
 - **Rule versions**: Fit and alteration rules versioned in `rule_versions` table
 - Every prediction stores model version, rule version, and input quality scores for audit
 
-## Milestone 1 Scope (Current)
+## Milestone 2 Scope (Current)
 
-This milestone establishes:
+This milestone establishes the service foundation and completes CPU-based image validation:
 
-- Repository structure and documentation
-- FastAPI application with `/health` and `/ready`
-- Typed configuration via Pydantic Settings
-- Structured JSON logging
-- PostgreSQL and Redis connectivity checks
-- Object storage abstraction with local filesystem backend
-- Docker Compose for local development
-- Initial test suite
+- Repository structure, Docker Compose, and developer documentation
+- FastAPI application with `/health` and `/ready` endpoints
+- Thread-pool offloading for CPU-heavy image validation tasks
+- Security filters checking upload size, magic bytes, dimensions, and decompression bombs
+- Local and S3-compatible object storage backends
+- Checksum validation for the MediaPipe pose model
+- Robust test suite with automated GitHub Actions CI
 
-AI models, validation logic, fit engine, and job processing are deferred to later milestones.
+Fit recommendation, alteration, body measurement estimation, and try-on models/jobs are deferred to later milestones.

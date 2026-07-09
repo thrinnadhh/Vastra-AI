@@ -50,6 +50,13 @@ class Settings(BaseSettings):
     # Health
     health_check_timeout: float = 5.0
 
+    # Upload Security
+    max_upload_size: int = 10485760
+    allowed_mime_types: list[str] = ["image/jpeg", "image/png", "image/webp"]
+    max_decoded_width: int = 8000
+    max_decoded_height: int = 8000
+    max_total_pixels: int = 24000000
+
 
 def get_settings() -> Settings:
     """Return cached settings instance."""

@@ -46,7 +46,7 @@ def validate_garment_image_bytes(
     score_parts: list[float] = []
 
     enabled = _enabled_categories()
-    detected_category = category_hint
+    detected_category = None
 
     if category_hint and category_hint not in enabled:
         errors.append(
@@ -58,7 +58,7 @@ def validate_garment_image_bytes(
         return GarmentValidationResult(
             valid=False,
             quality_score=0.0,
-            detected_category=category_hint,
+            detected_category=None,
             errors=errors,
         )
 
@@ -155,15 +155,15 @@ def validate_garment_image_bytes(
         score_parts.append(1.0)
 
     if garment_metrics["color_variance"] < float(rules.get("min_color_variance", 200.0)):
-        errors.append(
+        warnings.append(
             ValidationIssue(
-                code="GARMENT_IMAGE_INVALID",
-                message="Garment colour and details are not clearly visible.",
+                code="LOW_COLOR_VARIANCE",
+                message="The garment lacks color variation; ensure details are clearly visible.",
             )
         )
-        score_parts.append(0.3)
+        score_parts.append(0.6)
     else:
-        score_parts.append(0.9)
+        score_parts.append(1.0)
 
     if garment_metrics["component_count"] > 3:
         errors.append(
@@ -235,12 +235,10 @@ def _analyze_garment_region(image: np.ndarray, rules: dict[str, Any]) -> dict[st
     garment_mask = np.zeros_like(gray, dtype=np.uint8)
     cv2.drawContours(garment_mask, [largest], -1, 255, thickness=-1)
     garment_pixels = image[garment_mask == 255]
-    if garment_pixels.size == 0:
-        color_variance = 0.0
-    else:
-        color_variance = float(np.var(garment_pixels))
+    color_variance = 0.0 if garment_pixels.size == 0 else float(np.var(garment_pixels))
 
-    significant = [c for c in contours if cv2.contourArea(c) > (width * height * 0.02)]
+    min_area_ratio = float(rules.get("min_component_area_ratio", 0.015))
+    significant = [c for c in contours if cv2.contourArea(c) > (width * height * min_area_ratio)]
     component_count = float(len(significant))
     edge_density = float(np.count_nonzero(edges) / edges.size)
 

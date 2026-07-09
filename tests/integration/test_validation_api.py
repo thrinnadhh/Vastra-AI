@@ -5,9 +5,8 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 import pytest
-from httpx import AsyncClient
-
 from app.validation.pose import PoseDetection, PoseEstimator, PoseLandmark
+from httpx import AsyncClient
 from tests.fixtures.image_factory import bright_image, garment_image
 
 API_KEY = {"X-API-Key": "test-api-key"}
@@ -22,6 +21,8 @@ def _good_pose() -> PoseDetection:
     landmarks[0] = _landmark(0.5, 0.12)
     landmarks[11] = _landmark(0.42, 0.22)
     landmarks[12] = _landmark(0.58, 0.22)
+    landmarks[15] = _landmark(0.32, 0.45)
+    landmarks[16] = _landmark(0.68, 0.45)
     landmarks[23] = _landmark(0.44, 0.52)
     landmarks[24] = _landmark(0.56, 0.52)
     landmarks[27] = _landmark(0.45, 0.9)
@@ -93,7 +94,9 @@ async def test_garment_validate_multipart(client: AsyncClient) -> None:
     assert response.status_code == 200
     body = response.json()
     assert body["valid"] is True
-    assert body["detectedCategory"] == "MEN_SHIRT"
+    assert body["suppliedCategory"] == "MEN_SHIRT"
+    assert body["validatedCategory"] == "MEN_SHIRT"
+    assert body["detectedCategory"] is None
 
 
 @pytest.mark.asyncio

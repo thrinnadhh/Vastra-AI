@@ -42,6 +42,8 @@ class GarmentValidateRequest(BaseModel):
 class GarmentValidationResponse(BaseModel):
     valid: bool
     quality_score: float = Field(alias="qualityScore")
+    supplied_category: str | None = Field(default=None, alias="suppliedCategory")
+    validated_category: str | None = Field(default=None, alias="validatedCategory")
     detected_category: str | None = Field(default=None, alias="detectedCategory")
     errors: list[ValidationIssueSchema] = Field(default_factory=list)
     warnings: list[ValidationIssueSchema] = Field(default_factory=list)

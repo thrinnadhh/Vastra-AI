@@ -72,7 +72,7 @@ select = ["E", "F", "I", "N", "UP", "B", "SIM"]
 ignore = ["B008"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.13"
 strict = true
 plugins = ["pydantic.mypy"]
 packages = ["app"]
@@ -85,4 +85,4 @@ warn_required_dynamic_aliases = true
 
 [tool.coverage.run]
 source = ["app"]
-omit = ["app/tryon/*", "app/measurements/*", "app/validation/*"]
+omit = ["app/tryon/*", "app/measurements/*"]

@@ -20,9 +20,9 @@ from app.validation.pose import (
     PoseLandmark,
 )
 from tests.fixtures.image_factory import (
+    blurred_image,
     bright_image,
     dark_image,
-    blurred_image,
     low_resolution_image,
 )
 

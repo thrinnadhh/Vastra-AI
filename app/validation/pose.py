@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING
-from urllib.request import urlretrieve
 
 import numpy as np
+
+from app.core.errors import AppError
 
 if TYPE_CHECKING:
     from mediapipe.tasks.python.vision.pose_landmarker import PoseLandmarkerResult
@@ -17,6 +19,18 @@ POSE_MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
     "pose_landmarker_lite/float16/1/pose_landmarker_lite.task"
 )
+
+POSE_MODEL_SHA256 = "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a"
+
+
+class PoseModelUnavailableError(AppError):
+    def __init__(self, message: str = "Pose estimation model is unavailable.") -> None:
+        super().__init__(
+            code="POSE_MODEL_UNAVAILABLE",
+            message=message,
+            status_code=503,
+        )
+
 
 # MediaPipe pose landmark indices
 NOSE = 0
@@ -53,15 +67,25 @@ class PoseEstimator:
         self._landmarker: object | None = None
 
     def _ensure_model(self) -> Path:
-        if self._model_path.exists():
-            return self._model_path
-        self._model_path.parent.mkdir(parents=True, exist_ok=True)
-        urlretrieve(POSE_MODEL_URL, self._model_path)  # noqa: S310
+        if not self._model_path.exists():
+            raise PoseModelUnavailableError("Pose estimation model file is missing.")
+
+        # Compute SHA-256 checksum
+        sha256 = hashlib.sha256()
+        try:
+            with open(self._model_path, "rb") as f:
+                while chunk := f.read(8192):
+                    sha256.update(chunk)
+        except Exception as exc:
+            raise PoseModelUnavailableError("Failed to read pose estimation model file.") from exc
+
+        if sha256.hexdigest() != POSE_MODEL_SHA256:
+            raise PoseModelUnavailableError("Pose estimation model checksum mismatch.")
+
         return self._model_path
 
     def _get_landmarker(self) -> object:
         if self._landmarker is None:
-            import mediapipe as mp
             from mediapipe.tasks.python import BaseOptions, vision
             from mediapipe.tasks.python.vision.core import vision_task_running_mode
 
@@ -84,16 +108,14 @@ class PoseEstimator:
         rgb = image[:, :, ::-1]
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
         landmarker = self._get_landmarker()
-        result: PoseLandmarkerResult = landmarker.detect(mp_image)  # type: ignore[attr-defined, union-attr]
+        result: PoseLandmarkerResult = landmarker.detect(mp_image)  # type: ignore[attr-defined]
 
         if not result.pose_landmarks:
             return None
 
         pose_count = len(result.pose_landmarks)
         primary = result.pose_landmarks[0]
-        landmarks = tuple(
-            PoseLandmark(x=lm.x, y=lm.y, visibility=lm.visibility) for lm in primary
-        )
+        landmarks = tuple(PoseLandmark(x=lm.x, y=lm.y, visibility=lm.visibility) for lm in primary)
         return PoseDetection(landmarks=landmarks, pose_count=pose_count)
 
 

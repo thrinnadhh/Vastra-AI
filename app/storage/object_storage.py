@@ -16,6 +16,10 @@ class ObjectStorage(ABC):
     """Abstract object storage interface."""
 
     @abstractmethod
+    async def check_connection(self) -> bool:
+        """Check connection / read-write readiness to the storage backend."""
+
+    @abstractmethod
     async def put_object(
         self,
         key: str,
@@ -94,6 +98,16 @@ class LocalObjectStorage(ObjectStorage):
     async def exists(self, key: str) -> bool:
         return self._resolve_path(key).exists()
 
+    async def check_connection(self) -> bool:
+        try:
+            self._base_path.mkdir(parents=True, exist_ok=True)
+            temp_file = self._base_path / f".healthcheck-{uuid.uuid4()}"
+            temp_file.write_text("ok")
+            temp_file.unlink()
+            return True
+        except Exception:
+            return False
+
 
 class S3ObjectStorage(ObjectStorage):
     """S3-compatible storage using boto3."""
@@ -148,6 +162,15 @@ class S3ObjectStorage(ObjectStorage):
             self._client.head_object(Bucket=self._bucket, Key=key)
             return True
         except self._client.exceptions.ClientError:
+            return False
+
+    async def check_connection(self) -> bool:
+        import anyio
+
+        try:
+            await anyio.to_thread.run_sync(lambda: self._client.head_bucket(Bucket=self._bucket))
+            return True
+        except Exception:
             return False
 
 

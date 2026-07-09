@@ -1,13 +1,13 @@
 """Unit tests for garment image validation."""
 
 from app.validation.garment_image import validate_garment_image_bytes
-from tests.fixtures.image_factory import bright_image, busy_garment_scene, garment_image
+from tests.fixtures.image_factory import busy_garment_scene, garment_image
 
 
 def test_valid_garment_image() -> None:
     result = validate_garment_image_bytes(garment_image(), category_hint="MEN_SHIRT")
     assert result.valid is True
-    assert result.detected_category == "MEN_SHIRT"
+    assert result.detected_category is None
     assert result.quality_score > 0.6
 
 

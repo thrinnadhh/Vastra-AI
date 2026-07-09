@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from app.validation.blur import detect_blur
 from app.validation.image_loader import decode_image_bytes, image_dimensions
@@ -19,6 +19,7 @@ from app.validation.pose import (
     RIGHT_WRIST,
     PoseDetection,
     PoseEstimator,
+    PoseLandmark,
     get_pose_estimator,
     landmark_visible,
 )
@@ -138,7 +139,7 @@ def validate_customer_image_bytes(
 
 def _validate_pose_geometry(
     pose: PoseDetection,
-    rules: dict[str, object],
+    rules: dict[str, Any],
     min_visibility: float,
 ) -> tuple[list[ValidationIssue], list[ValidationIssue], float]:
     errors: list[ValidationIssue] = []
@@ -201,7 +202,9 @@ def _validate_pose_geometry(
             errors.append(
                 ValidationIssue(
                     code="CUSTOMER_IMAGE_INVALID",
-                    message="You are too far from the camera. Move closer so your body fills the frame.",
+                    message=(
+                        "You are too far from the camera. Move closer so your body fills the frame."
+                    ),
                 )
             )
         elif body_height > max_ratio:
@@ -273,7 +276,7 @@ def _validate_pose_geometry(
     return errors, warnings, score
 
 
-def _arms_covering_torso(landmarks: tuple[object, ...], overlap_max: float) -> bool:
+def _arms_covering_torso(landmarks: tuple[PoseLandmark, ...], overlap_max: float) -> bool:
     left_shoulder = landmarks[LEFT_SHOULDER]
     right_shoulder = landmarks[RIGHT_SHOULDER]
     left_hip = landmarks[LEFT_HIP]

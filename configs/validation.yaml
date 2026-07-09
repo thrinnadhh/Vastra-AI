@@ -20,3 +20,13 @@ garment:
   max_edge_touch_ratio: 0.85
   max_background_edge_density: 0.12
   min_color_variance: 200.0
+
+security:
+  max_upload_size: 10485760
+  allowed_mime_types:
+    - image/jpeg
+    - image/png
+    - image/webp
+  max_decoded_width: 8000
+  max_decoded_height: 8000
+  max_total_pixels: 24000000
