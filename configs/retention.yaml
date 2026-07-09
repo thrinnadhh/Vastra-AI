@@ -1,0 +1,11 @@
+# Object storage retention policies (days)
+version: "retention-v0.1"
+
+customer_images: 30
+garment_images: 90
+generated_previews: 7
+intermediate_masks: 1
+
+process_and_delete:
+  enabled: false
+  delete_after_hours: 24

@@ -1,0 +1,42 @@
+FROM nvidia/cuda:12.4.1-runtime-ubuntu22.04 AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    DEBIAN_FRONTEND=noninteractive
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 \
+    python3.11-dev \
+    python3-pip \
+    libpq-dev \
+    curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -sf /usr/bin/python3.11 /usr/bin/python \
+    && ln -sf /usr/bin/pip3 /usr/bin/pip
+
+COPY pyproject.toml README.md ./
+COPY app ./app
+COPY configs ./configs
+COPY migrations ./migrations
+COPY alembic.ini ./
+
+RUN pip install --upgrade pip && \
+    pip install ".[dev,gpu]"
+
+RUN useradd --create-home --shell /bin/bash vastra && \
+    mkdir -p /app/data/storage /app/models && \
+    chown -R vastra:vastra /app
+
+USER vastra
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:8000/health || exit 1
+
+# GPU worker entrypoint — overridden in docker-compose for try-on worker
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

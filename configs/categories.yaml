@@ -1,0 +1,41 @@
+# Product category to virtual try-on model category mapping
+
+categories:
+  MEN_SHIRT:
+    tryon_category: TOP
+    display_name: "Men's Shirt"
+    enabled: true
+  TSHIRT:
+    tryon_category: TOP
+    display_name: "T-Shirt"
+    enabled: true
+  MEN_KURTA:
+    tryon_category: TOP
+    display_name: "Men's Kurta"
+    enabled: true
+  WOMEN_KURTI:
+    tryon_category: TOP
+    display_name: "Women's Kurti"
+    enabled: true
+  SIMPLE_DRESS:
+    tryon_category: ONE_PIECE
+    display_name: "Simple Dress"
+    enabled: true
+  TROUSERS:
+    tryon_category: BOTTOM
+    display_name: "Trousers"
+    enabled: true
+  JEANS:
+    tryon_category: BOTTOM
+    display_name: "Jeans"
+    enabled: true
+
+# Reserved for future implementation
+future_categories:
+  - SALWAR_SUIT
+  - ANARKALI
+  - SHERWANI
+  - LEHENGA
+  - SAREE
+  - BLOUSE
+  - DUPATTA

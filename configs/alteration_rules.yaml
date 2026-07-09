@@ -1,0 +1,12 @@
+# Alteration rules — implemented in Milestone 4
+version: "alteration-rules-v0.1"
+
+max_alteration_cm:
+  SLEEVE: { shorten: 5, lengthen: 3 }
+  WAIST: { take_in: 4, let_out: 2 }
+  LENGTH: { shorten: 8, lengthen: 3 }
+
+feasibility:
+  embroidery_present: UNLIKELY
+  lining_present: UNCERTAIN
+  low_fabric_stretch: LIKELY

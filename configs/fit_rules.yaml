@@ -1,0 +1,14 @@
+# Fit recommendation rules — implemented in Milestone 3
+version: "fit-rules-v0.1"
+
+ease_allowance_cm:
+  MEN_SHIRT:
+    SLIM: { chest: 6, waist: 4, shoulder: 0, sleeve: 0 }
+    REGULAR: { chest: 8, waist: 6, shoulder: 1, sleeve: 0 }
+    RELAXED: { chest: 12, waist: 10, shoulder: 1.5, sleeve: 0 }
+    OVERSIZED: { chest: 18, waist: 16, shoulder: 2, sleeve: 1 }
+
+priority_regions:
+  MEN_SHIRT: [shoulder, chest, collar, sleeve, waist, length]
+  TROUSERS: [waist, hip, thigh, rise, inseam, outseam]
+  JEANS: [waist, hip, thigh, rise, inseam, outseam]

@@ -1,0 +1,15 @@
+# Model configuration — populated in Milestone 5 after licence review
+version: "models-v0.1"
+
+virtual_tryon:
+  provider: self_hosted
+  model: null  # FASHN VTON v1.5 — pending licence verification
+  min_output_width: 576
+  min_output_height: 864
+
+pose:
+  provider: mediapipe
+  model: pose_landmarker_lite
+
+segmentation:
+  provider: null  # pending licence review
