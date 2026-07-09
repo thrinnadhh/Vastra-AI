@@ -141,11 +141,14 @@ Product categories (e.g. `MEN_SHIRT`, `JEANS`) map to try-on model categories (`
 - **Rule versions**: Fit and alteration rules versioned in `rule_versions` table
 - Every prediction stores model version, rule version, and input quality scores for audit
 
-## Milestones 3 & 4 Scope (Current)
+## Current Implemented Scope
 
-This scope delivers the Fit Passport and Garment Measurement Ingestion modules:
+This scope delivers the Fit Passport, Garment Measurement Ingestion, deterministic Fit Recommendation, deterministic Alteration Recommendation, and still-image Body Measurement PoC modules:
 
 - **Fit Passport**: Database models, versioning APIs, and GDPR-compliant soft-deletion under `/v1/fit-passports`.
 - **Garment Measurements**: Database models, variant measurement versioning, bulk CSV/Excel import endpoints (converting inches to centimeters, validating size progressions, flagging sleeve abnormal increases/outliers, and capturing row-level errors) under `/v1/products`.
+- **Fit Recommendations**: CPU-only, rules-based, explainable size recommendation under `/v1/fit/recommendations`, using versioned rules from `configs/fit_rules.yaml`.
+- **Alteration Recommendations**: CPU-only, rules-based, explainable alteration estimate under `/v1/alterations/estimate`, using versioned rules from `configs/alteration_rules.yaml`.
+- **Body Measurement PoC**: Research-grade, geometric still-image measurement jobs under `/v1/measurements/jobs`, using front/side photos, verified height, uncertainty bounds, and explicit tailor-verification disclaimers.
 
-Fit recommendation, alteration, body measurement estimation, and try-on models/jobs are deferred to later milestones.
+Tailor booking, pricing, video capture, 3D avatar generation, virtual try-on models/jobs, foundation-model training, and ML alteration prediction are deferred to later milestones.

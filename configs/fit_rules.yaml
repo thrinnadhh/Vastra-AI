@@ -1,14 +1,66 @@
-# Fit recommendation rules — implemented in Milestone 3
-version: "fit-rules-v0.1"
+# Deterministic fit recommendation rules.
+version: "fit-rules-v1.0"
 
 ease_allowance_cm:
   MEN_SHIRT:
     SLIM: { chest: 6, waist: 4, shoulder: 0, sleeve: 0 }
-    REGULAR: { chest: 8, waist: 6, shoulder: 1, sleeve: 0 }
-    RELAXED: { chest: 12, waist: 10, shoulder: 1.5, sleeve: 0 }
+    REGULAR: { chest: 8, waist: 6, shoulder: 1, collar: 1, sleeve: 0, length: 0 }
+    RELAXED: { chest: 12, waist: 10, shoulder: 1.5, collar: 1.5, sleeve: 0, length: 0 }
     OVERSIZED: { chest: 18, waist: 16, shoulder: 2, sleeve: 1 }
+  TSHIRT:
+    SLIM: { chest: 4, waist: 3, shoulder: 0, sleeve: 0, length: 0 }
+    REGULAR: { chest: 6, waist: 5, shoulder: 0.5, sleeve: 0, length: 0 }
+    RELAXED: { chest: 10, waist: 8, shoulder: 1, sleeve: 0, length: 0 }
+    OVERSIZED: { chest: 16, waist: 14, shoulder: 2, sleeve: 1, length: 1 }
+  MEN_KURTA:
+    SLIM: { chest_or_bust: 6, waist: 5, hip: 6, shoulder: 0, sleeve: 0, length: 0 }
+    REGULAR: { chest_or_bust: 9, waist: 8, hip: 9, shoulder: 1, sleeve: 0, length: 0 }
+    RELAXED: { chest_or_bust: 13, waist: 12, hip: 13, shoulder: 1.5, sleeve: 0, length: 0 }
+    OVERSIZED: { chest_or_bust: 18, waist: 16, hip: 18, shoulder: 2, sleeve: 1, length: 1 }
+  WOMEN_KURTI:
+    SLIM: { chest_or_bust: 5, waist: 4, hip: 5, shoulder: 0, sleeve: 0, length: 0 }
+    REGULAR: { chest_or_bust: 8, waist: 7, hip: 8, shoulder: 1, sleeve: 0, length: 0 }
+    RELAXED: { chest_or_bust: 12, waist: 11, hip: 12, shoulder: 1.5, sleeve: 0, length: 0 }
+    OVERSIZED: { chest_or_bust: 17, waist: 15, hip: 17, shoulder: 2, sleeve: 1, length: 1 }
+  TROUSERS:
+    SLIM: { waist: 1, hip: 4, thigh: 2, rise: 0, inseam: 0, outseam: 0 }
+    REGULAR: { waist: 2, hip: 6, thigh: 3, rise: 0, inseam: 0, outseam: 0 }
+    RELAXED: { waist: 4, hip: 9, thigh: 5, rise: 0, inseam: 0, outseam: 0 }
+    OVERSIZED: { waist: 7, hip: 13, thigh: 8, rise: 1, inseam: 0, outseam: 1 }
+  JEANS:
+    SLIM: { waist: 0, hip: 3, thigh: 1, rise: 0, inseam: 0, outseam: 0 }
+    REGULAR: { waist: 1, hip: 5, thigh: 2, rise: 0, inseam: 0, outseam: 0 }
+    RELAXED: { waist: 3, hip: 8, thigh: 4, rise: 0, inseam: 0, outseam: 0 }
+    OVERSIZED: { waist: 6, hip: 12, thigh: 7, rise: 1, inseam: 0, outseam: 1 }
+  SIMPLE_DRESS:
+    SLIM: { bust: 4, waist: 3, hip: 4, shoulder: 0, length: 0 }
+    REGULAR: { bust: 7, waist: 6, hip: 7, shoulder: 1, length: 0 }
+    RELAXED: { bust: 11, waist: 10, hip: 11, shoulder: 1.5, length: 0 }
+    OVERSIZED: { bust: 16, waist: 14, hip: 16, shoulder: 2, length: 1 }
 
 priority_regions:
-  MEN_SHIRT: [shoulder, chest, collar, sleeve, waist, length]
+  MEN_SHIRT: [shoulder, chest, collar, waist, sleeve, length]
+  TSHIRT: [shoulder, chest, collar, waist, sleeve, length]
+  MEN_KURTA: [shoulder, chest_or_bust, waist, hip, sleeve, length]
+  WOMEN_KURTI: [shoulder, chest_or_bust, waist, hip, sleeve, length]
   TROUSERS: [waist, hip, thigh, rise, inseam, outseam]
   JEANS: [waist, hip, thigh, rise, inseam, outseam]
+  SIMPLE_DRESS: [bust, waist, hip, shoulder, length]
+
+required_regions:
+  MEN_SHIRT: [chest]
+  TSHIRT: [chest]
+  MEN_KURTA: [chest_or_bust]
+  WOMEN_KURTI: [chest_or_bust]
+  TROUSERS: [waist]
+  JEANS: [waist]
+  SIMPLE_DRESS: [bust, waist, hip]
+
+critical_regions:
+  MEN_SHIRT: [shoulder, chest, collar]
+  TSHIRT: [shoulder, chest]
+  MEN_KURTA: [shoulder, chest_or_bust]
+  WOMEN_KURTI: [shoulder, chest_or_bust]
+  TROUSERS: [waist, hip]
+  JEANS: [waist, hip]
+  SIMPLE_DRESS: [bust, waist, hip]

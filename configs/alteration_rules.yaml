@@ -1,12 +1,76 @@
-# Alteration rules — implemented in Milestone 4
-version: "alteration-rules-v0.1"
+# Deterministic alteration recommendation rules.
+version: "alteration-rules-v1.0"
 
-max_alteration_cm:
-  SLEEVE: { shorten: 5, lengthen: 3 }
-  WAIST: { take_in: 4, let_out: 2 }
-  LENGTH: { shorten: 8, lengthen: 3 }
+tolerance_cm: 0.5
 
-feasibility:
-  embroidery_present: UNLIKELY
-  lining_present: UNCERTAIN
-  low_fabric_stretch: LIKELY
+default_confidence:
+  LIKELY: 0.82
+  UNCERTAIN: 0.54
+  UNLIKELY: 0.28
+  NOT_SUPPORTED: 0.05
+
+default_max_alteration_cm:
+  sleeve:
+    shorten: 5
+    lengthen: 3
+  length:
+    shorten: 8
+    lengthen: 3
+  inseam:
+    shorten: 8
+    lengthen: 2
+  outseam:
+    shorten: 8
+    lengthen: 2
+  waist:
+    reduce: 4
+    expand: 2
+  hip:
+    reduce: 3
+    expand: 2
+  thigh:
+    reduce: 3
+    expand: 1.5
+
+region_operations:
+  sleeve:
+    reduce_or_shorten: SLEEVE_SHORTEN
+    expand_or_lengthen: LENGTHEN
+    limit_key: sleeve
+  length:
+    reduce_or_shorten: HEM
+    expand_or_lengthen: LENGTHEN
+    limit_key: length
+  inseam:
+    reduce_or_shorten: TROUSER_LENGTH_SHORTEN
+    expand_or_lengthen: LENGTHEN
+    limit_key: length
+  outseam:
+    reduce_or_shorten: TROUSER_LENGTH_SHORTEN
+    expand_or_lengthen: LENGTHEN
+    limit_key: length
+  waist:
+    reduce_or_shorten: WAIST_TAKE_IN
+    expand_or_lengthen: EXPAND
+    limit_key: waist
+  hip:
+    reduce_or_shorten: REDUCE
+    expand_or_lengthen: EXPAND
+    limit_key: hip
+  thigh:
+    reduce_or_shorten: TAPER
+    expand_or_lengthen: EXPAND
+    limit_key: thigh
+  shoulder:
+    reduce_or_shorten: REDUCE
+    expand_or_lengthen: EXPAND
+    limit_key: shoulder
+
+major_shoulder_threshold_cm: 1.0
+complex_change_threshold_cm: 3.0
+
+fabric_stretch_adjustment_cm:
+  NONE: 0
+  LOW: 0.5
+  MEDIUM: 1
+  HIGH: 1.5

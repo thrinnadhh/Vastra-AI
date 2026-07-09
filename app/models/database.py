@@ -176,7 +176,7 @@ class ProductVariant(Base):
     product_id: Mapped[int] = mapped_column(
         ForeignKey("products.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    variant_id: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    variant_id: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     label_size: Mapped[str] = mapped_column(String(50), nullable=False)
     fit_type: Mapped[FitPreferenceType] = mapped_column(Enum(FitPreferenceType), nullable=False)
     fabric: Mapped[str | None] = mapped_column(String(255), nullable=True)

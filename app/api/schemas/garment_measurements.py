@@ -57,6 +57,7 @@ class CreateVariantMeasurement(BaseModel):
     fabric: str | None = Field(default=None)
     fabric_stretch: FabricStretchType = Field(alias="fabricStretch")
     merchant_reference: str | None = Field(default=None, alias="merchantReference")
+    verification_status: str | None = Field(default=None, alias="verificationStatus")
     measurements: GarmentMeasurementsSchema
     alteration_limits: AlterationLimitsSchema = Field(
         default_factory=AlterationLimitsSchema, alias="alterationLimits"
@@ -78,6 +79,7 @@ class CreateGarmentVersionRequest(BaseModel):
     """Payload to append a new measurement version to a variant."""
 
     source: str = Field(default="MERCHANT_INGEST")
+    verification_status: str | None = Field(default=None, alias="verificationStatus")
     measurements: GarmentMeasurementsSchema
     alteration_limits: AlterationLimitsSchema = Field(
         default_factory=AlterationLimitsSchema, alias="alterationLimits"

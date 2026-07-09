@@ -88,51 +88,71 @@
 | Real measurements validation | Done | Structural checks for positive values, range bounds, and critical fields |
 | Bulk CSV/Excel importer | Done | Parses CSV/Excel, converts units (inches to cm), handles row-level errors |
 | Quality warning checks | Done | Detects size progression errors, abnormal sleeve increases, same sizing outliers |
+
+---
+
+## Sprint 3 — Deterministic Fit Recommendation Engine ✅
+
+**Goal**: Recommend a real garment variant using explainable, CPU-only fit rules.
+
+| Task | Status | Details |
+|------|--------|---------|
+| Versioned rules | Done | `configs/fit_rules.yaml` contains category priorities, required regions, critical regions, and ease values |
+| API endpoint | Done | `POST /v1/fit/recommendations` accepts inline data or stored Fit Passport/product references |
+| Explainability | Done | Response includes per-region status, measurement differences, ranked alternatives, reasons, warnings, confidence, and rule version |
+| Safety behavior | Done | Missing required data and all-too-tight critical regions return `NO_COMPATIBLE_SIZE` |
+| Tests | Done | Deterministic examples, relaxed preference, missing data, confidence, ranked alternatives, and performance coverage |
 | API endpoints | Done | Get/Create product measurements, variant versioning, bulk import endpoint |
 
 **Exit criteria**: Measurements stored per variant; versions are immutable; bulk import returns row-level error/warning logs; all tests pass.
 
 ---
 
-## Milestone 4b — Alteration Engine
+## Sprint 4 — Alteration Recommendation Engine ✅
 
 **Goal**: Post-size-selection alteration suggestions with feasibility checks.
 
-| Task | Details |
-|------|---------|
-| Target vs actual comparison | Per-region delta calculation |
-| Construction rules | `configs/alteration_rules.yaml` |
-| Feasibility scoring | LIKELY / UNCERTAIN / UNLIKELY |
-| Tailor confirmation flags | Never guarantee alterations |
-| API route | `POST /v1/alterations/estimate` |
-| Tests | Sleeve shorten 1.5 cm scenario |
+| Task | Status | Details |
+|------|--------|---------|
+| Versioned rules | Done | `configs/alteration_rules.yaml` contains operation mapping, limits, tolerance, shoulder safety, and confidence values |
+| Target vs actual comparison | Done | Per-region delta calculation for sleeve, length, trouser length, waist, hip, thigh, and shoulder |
+| Construction rules | Done | Seam allowance, lining, embroidery, zip, pocket, complex-region, and unsupported-region metadata affect feasibility |
+| Feasibility scoring | Done | LIKELY / UNCERTAIN / UNLIKELY / NOT_SUPPORTED with confidence and reason text |
+| Tailor confirmation flags | Done | Complex, lined, embroidery-sensitive, zip/pocket, missing construction, and major-change cases require confirmation |
+| API route | Done | `POST /v1/alterations/estimate` accepts inline post-size-selection data and returns deterministic operations |
+| Tests | Done | Sleeve shortening, trouser hemming, waist reduction, seam allowance failure, embroidery, lining, missing construction, no-op, and multi-operation coverage |
 
-**Exit criteria**: Alteration estimate in < 200 ms.
-
----
-
-## Milestone 5 — Virtual Try-On PoC
-
-**Goal**: Async GPU try-on with provider abstraction.
-
-| Task | Details |
-|------|---------|
-| Provider interface | `VirtualTryOnProvider` ABC |
-| Self-hosted provider | FASHN VTON v1.5 (after licence verification) |
-| Model loader | Load once at worker startup |
-| Pre/post processing | Image resize, quality scoring |
-| RQ GPU worker | Async job processing |
-| API routes | `POST/GET/DELETE /v1/virtual-tryon/jobs` |
-| Object storage | Upload result, return signed URL |
-| Tests | GPU smoke test (skipped in CI without GPU) |
-
-**Prerequisite**: Complete licence review in `docs/licence_inventory.md`.
-
-**Exit criteria**: Try-on job completes asynchronously; result stored with signed URL; disclaimer in response.
+**Exit criteria**: Impossible alterations are marked `NOT_SUPPORTED`, uncertain operations are clearly labelled, tailor confirmation is included where needed, and alterations are never guaranteed.
 
 ---
 
-## Milestone 6 — Unified API
+## Sprint 5 — Still-Image Body Measurement PoC ✅ (Current)
+
+**Goal**: Research-grade body measurement estimates from front/side still images with uncertainty and explicit tailor-verification disclaimers.
+
+| Task | Status | Details |
+|------|--------|---------|
+| Estimator interface | Done | `BodyMeasurementEstimator` ABC accepts `ImageInput` front/side images and verified height |
+| Input validation | Done | Requires front image, side image, verified height, readable image data, and consent metadata |
+| PoC pipeline | Done | Geometric pipeline performs silhouette extraction, height calibration, front-width features, side-depth features, estimates, and confidence intervals |
+| Async API | Done | `POST`, `GET`, and `DELETE /v1/measurements/jobs` create, poll, and cancel in-memory PoC jobs |
+| Output uncertainty | Done | Every estimate includes value, confidence, lower bound, upper bound, source, and model version |
+| Safety wording | Done | Results include a research-grade disclaimer and never claim tailor-level accuracy |
+| Licence review | Done | `docs/licence_inventory.md` records that no segmentation or measurement model weights are integrated for this PoC |
+| Evaluation tooling | Done | `scripts/evaluate_measurements.py` reports MAE, median error, p90 error, failure rate, and accuracy by input quality |
+| Tests | Done | Valid front/side images, missing inputs, pose mismatch, different people, low confidence, cancellation, and model unavailable |
+
+**Exit criteria**: Measurement jobs complete asynchronously, every output has uncertainty, model/licence status is documented, and evaluation tooling exists.
+
+---
+
+## Milestone 6 — Virtual Try-On PoC
+
+**Goal**: Async GPU try-on with provider abstraction after licence review.
+
+---
+
+## Milestone 7 — Unified API
 
 **Goal**: Single endpoint combining fit + alterations + visual preview.
 
@@ -148,7 +168,7 @@
 
 ---
 
-## Milestone 7 — Hardening
+## Milestone 8 — Hardening
 
 **Goal**: Production-readiness for PoC integration.
 

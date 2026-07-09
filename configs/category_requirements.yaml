@@ -1,5 +1,5 @@
-# Clothing category body measurements requirements
-version: "requirements-v0.1"
+# Clothing category body measurements requirements.
+version: "requirements-v1.0"
 
 categories:
   MEN_SHIRT:
@@ -7,17 +7,33 @@ categories:
     - chest
     - shoulder
     - sleeve
-  WOMEN_DRESS:
-    - height
-    - chest
-    - waist
-    - hip
-  PANTS:
-    - height
-    - waist
-    - hip
-    - inseam
   TSHIRT:
     - height
     - chest
     - shoulder
+  MEN_KURTA:
+    - height
+    - chest
+    - shoulder
+    - sleeve
+  WOMEN_KURTI:
+    - height
+    - chest
+    - waist
+    - hip
+    - shoulder
+  SIMPLE_DRESS:
+    - height
+    - chest
+    - waist
+    - hip
+  TROUSERS:
+    - height
+    - waist
+    - hip
+    - inseam
+  JEANS:
+    - height
+    - waist
+    - hip
+    - inseam

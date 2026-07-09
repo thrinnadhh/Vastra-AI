@@ -32,6 +32,26 @@ Full interactive API documentation is available via Swagger UI at `/docs` when t
 
 ---
 
+## Body Measurement PoC (Sprint 5)
+
+All Body Measurement PoC endpoints require an active `X-API-Key` header.
+
+### `POST /v1/measurements/jobs`
+- **Description**: Creates an asynchronous research-grade still-image measurement job from front and side full-body photographs plus verified height.
+- **Request**: Multipart Form Data containing `frontImage`, `sideImage`, `verifiedHeightCm`, optional `weightKg`, and JSON `consentMetadata`.
+- **Response**: Returns `202 Accepted` with `jobId`, status, timestamps, and a disclaimer. Completed jobs include every measurement with value, confidence, lower bound, upper bound, source, and model version.
+- **Disclaimer**: Estimates may require tailor verification and are not a tailor-accuracy guarantee.
+
+### `GET /v1/measurements/jobs/{jobId}`
+- **Description**: Retrieves job status and measurement results or failure details.
+- **Response**: `MeasurementJobResponse` JSON.
+
+### `DELETE /v1/measurements/jobs/{jobId}`
+- **Description**: Cancels a pending/running measurement job.
+- **Response**: `MeasurementJobResponse` JSON with `CANCELLED` status when cancellation succeeds.
+
+---
+
 ## Fit Passport Module (Sprint 1)
 
 All Fit Passport endpoints require an active `X-API-Key` header for service-to-service authentication.
@@ -173,3 +193,27 @@ All Garment Measurement endpoints require an active `X-API-Key` header.
     ]
   }
   ```
+
+---
+
+## Fit Recommendation Module (Sprint 3)
+
+All Fit Recommendation endpoints require an active `X-API-Key` header.
+
+### `POST /v1/fit/recommendations`
+- **Description**: Deterministically recommends a garment size using Fit Passport body measurements plus category-specific preferred ease from `configs/fit_rules.yaml`.
+- **Inputs**: Provide exactly one of `fitPassport` or `fitPassportRef`, and exactly one of `garment` or `productRef`.
+- **Response**: Includes `recommendedVariant`, `recommendedLabelSize`, `confidence`, `expectedFit`, ranked alternatives, per-region status, measurement differences, human-readable reasons, missing-data warnings, and `ruleVersion`.
+- **No recommendation**: Returns `code: "NO_COMPATIBLE_SIZE"` when required measurements are missing or all compatible sizes violate critical fit regions.
+
+---
+
+## Alteration Recommendation Module (Sprint 4)
+
+All Alteration Recommendation endpoints require an active `X-API-Key` header.
+
+### `POST /v1/alterations/estimate`
+- **Description**: Deterministically estimates post-size-selection alteration operations using target measurements, actual garment measurements, alteration limits, fabric stretch, and construction metadata from `configs/alteration_rules.yaml`.
+- **Inputs**: Fit Passport data, selected base variant, target garment measurements, actual garment measurements, alteration limits, fabric stretch, lining, embroidery, zip, pocket, and construction metadata.
+- **Response**: Includes `baseVariant`, `recommendedOperations`, `region`, `amountCm`, `feasibility`, `confidence`, `reason`, `tailorConfirmationRequired`, flags, and `ruleVersion`.
+- **Safety behavior**: Expansion beyond documented seam allowance is marked `NOT_SUPPORTED`; lined garments, embroidery-sensitive areas, zip/pocket interference, missing construction data, and complex changes require tailor confirmation where applicable.

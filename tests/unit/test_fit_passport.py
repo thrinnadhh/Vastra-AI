@@ -119,9 +119,9 @@ async def test_create_and_retrieve_passport(
     # Category requirements check: Complete measurements for MEN_SHIRT
     # (requires height, chest, shoulder, sleeve)
     assert "MEN_SHIRT" in data["completeCategories"]
-    # WOMEN_DRESS requires height, chest, waist, and hip.
+    # SIMPLE_DRESS requires height, chest, waist, and hip.
     # All are present, so it should be complete too.
-    assert "WOMEN_DRESS" in data["completeCategories"]
+    assert "SIMPLE_DRESS" in data["completeCategories"]
 
     # 2. Get latest version
     resp = await auth_client.get("/v1/fit-passports/user-123")

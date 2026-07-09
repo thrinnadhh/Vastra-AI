@@ -22,10 +22,68 @@ from app.models.database import (
     ProductVariant,
 )
 from app.models.domain import FabricStretchType, FitPreferenceType, GarmentCategory
+from app.validation.garment_rules import check_missing_measurements, validate_row_fields
 
 
 class GarmentMeasurementService:
     """Orchestrates garment measurements, versions, bulk imports, and quality checks."""
+
+    def _string_value(self, value: Any) -> str | None:
+        """Normalize enum/string payload values before validation and persistence."""
+        if value is None:
+            return None
+        enum_value = getattr(value, "value", None)
+        normalized = str(enum_value if enum_value is not None else value).strip()
+        return normalized or None
+
+    def _resolve_verification_status(self, value: Any, source: str) -> str:
+        """Use an explicit verification status, or infer one from measurement source."""
+        explicit = self._string_value(value)
+        if explicit:
+            return explicit
+
+        normalized_source = source.upper()
+        if "TAILOR" in normalized_source:
+            return "TAILOR_VERIFIED"
+        if "QA" in normalized_source or "VERIFIED" in normalized_source:
+            return "VERIFIED"
+        if "MERCHANT" in normalized_source:
+            return "MERCHANT_REPORTED"
+        if "USER" in normalized_source:
+            return "USER_REPORTED"
+        return "PENDING"
+
+    def _validate_measurement_payload(
+        self,
+        *,
+        product_id: str,
+        category: GarmentCategory,
+        variant_id: str,
+        label_size: str,
+        fit_type: str,
+        fabric_stretch: str,
+        measurements: dict[str, Any],
+    ) -> None:
+        """Apply the same hard measurement checks used by bulk imports."""
+        row = {
+            "productId": product_id,
+            "variantId": variant_id,
+            "labelSize": label_size,
+            "category": category.value,
+            "fitType": fit_type,
+            "fabricStretch": fabric_stretch,
+            **measurements,
+        }
+        errors = validate_row_fields(row)
+        missing = check_missing_measurements(row)
+        if errors or missing:
+            messages = [*errors.values(), *missing]
+            raise AppError(
+                code="INVALID_GARMENT_MEASUREMENTS",
+                message="; ".join(messages),
+                status_code=400,
+                details={"variantId": variant_id, "fields": errors, "missing": missing},
+            )
 
     async def get_product_by_id(self, session: AsyncSession, product_id: str) -> Product | None:
         """Fetch product by its unique product_id with eager loaded variants."""
@@ -79,6 +137,46 @@ class GarmentMeasurementService:
         source: str = "MERCHANT_INGEST",
     ) -> Product:
         """Create or update a product and its variants' measurements."""
+        normalized_variants: list[dict[str, Any]] = []
+        for v_data in variants_data:
+            variant_id = self._string_value(v_data.get("variantId") or v_data.get("variant_id"))
+            label_size = self._string_value(v_data.get("labelSize") or v_data.get("label_size"))
+            fit_val = self._string_value(v_data.get("fitType") or v_data.get("fit_type"))
+            stretch_val = self._string_value(
+                v_data.get("fabricStretch") or v_data.get("fabric_stretch")
+            )
+            if not all((variant_id, label_size, fit_val, stretch_val)):
+                raise AppError(
+                    code="INVALID_VARIANT",
+                    message="variantId, labelSize, fitType, and fabricStretch are required.",
+                    status_code=400,
+                )
+            assert variant_id is not None
+            assert label_size is not None
+            assert fit_val is not None
+            assert stretch_val is not None
+
+            m = v_data.get("measurements") or {}
+            self._validate_measurement_payload(
+                product_id=product_id,
+                category=category,
+                variant_id=variant_id,
+                label_size=label_size,
+                fit_type=fit_val,
+                fabric_stretch=stretch_val,
+                measurements=m,
+            )
+            normalized_variants.append(
+                {
+                    "raw": v_data,
+                    "variant_id": variant_id,
+                    "label_size": label_size,
+                    "fit_val": fit_val,
+                    "stretch_val": stretch_val,
+                    "measurements": m,
+                }
+            )
+
         # 1. Fetch or create Product
         prod = await self.get_product_by_id(session, product_id)
         if not prod:
@@ -98,15 +196,18 @@ class GarmentMeasurementService:
                 )
 
         # 2. Process variants
-        for v_data in variants_data:
-            variant_id = v_data.get("variantId") or v_data.get("variant_id")
-            label_size = v_data.get("labelSize") or v_data.get("label_size")
-            fit_val = v_data.get("fitType") or v_data.get("fit_type")
+        for prepared in normalized_variants:
+            v_data = prepared["raw"]
+            variant_id = prepared["variant_id"]
+            label_size = prepared["label_size"]
+            fit_val = prepared["fit_val"]
             fit_type = FitPreferenceType(fit_val)
-            fabric = v_data.get("fabric")
-            stretch_val = v_data.get("fabricStretch") or v_data.get("fabric_stretch")
+            fabric_raw = v_data.get("fabric")
+            fabric = str(fabric_raw) if fabric_raw is not None else None
+            stretch_val = prepared["stretch_val"]
             fabric_stretch = FabricStretchType(stretch_val)
-            merchant_ref = v_data.get("merchantReference") or v_data.get("merchant_reference")
+            merchant_ref_raw = v_data.get("merchantReference") or v_data.get("merchant_reference")
+            merchant_ref = str(merchant_ref_raw) if merchant_ref_raw is not None else None
 
             # Check if variant exists
             var = None
@@ -154,13 +255,16 @@ class GarmentMeasurementService:
                 variant_id=var.id,
                 version=next_ver,
                 source=source,
-                verification_status="PENDING",
+                verification_status=self._resolve_verification_status(
+                    v_data.get("verificationStatus") or v_data.get("verification_status"),
+                    source,
+                ),
             )
             session.add(version)
             await session.flush()
 
             # Save measurements
-            m = v_data.get("measurements") or v_data.get("measurements") or {}
+            m = prepared["measurements"]
             leg_op = m.get("legOpening") or m.get("leg_opening")
             meas = GarmentMeasurementTable(
                 version_id=version.id,
@@ -269,16 +373,32 @@ class GarmentMeasurementService:
             if existing_versions:
                 next_ver = max(v.version for v in existing_versions) + 1
 
+        source = self._string_value(v_data.get("source")) or "MERCHANT_INGEST"
+        m = v_data.get("measurements") or {}
+        prod = await session.get(Product, var.product_id)
+        category = prod.category if prod else GarmentCategory.MEN_SHIRT
+        self._validate_measurement_payload(
+            product_id=product_id,
+            category=category,
+            variant_id=var.variant_id,
+            label_size=var.label_size,
+            fit_type=var.fit_type.value,
+            fabric_stretch=var.fabric_stretch.value,
+            measurements=m,
+        )
+
         version = GarmentMeasurementVersion(
             variant=var,
             version=next_ver,
-            source=v_data.get("source", "MERCHANT_INGEST"),
-            verification_status="PENDING",
+            source=source,
+            verification_status=self._resolve_verification_status(
+                v_data.get("verificationStatus") or v_data.get("verification_status"),
+                source,
+            ),
         )
         session.add(version)
         await session.flush()
 
-        m = v_data.get("measurements") or {}
         leg_op = m.get("legOpening") or m.get("leg_opening")
         meas = GarmentMeasurementTable(
             version_id=version.id,

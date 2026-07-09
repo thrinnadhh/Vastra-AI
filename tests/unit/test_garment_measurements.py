@@ -176,6 +176,7 @@ async def test_multiple_variants_and_versioning(auth_client: AsyncClient) -> Non
     assert v2_data["version"] == 2
     assert v2_data["measurements"]["chest"] == 97.0
     assert v2_data["source"] == "TAILOR_MEASURE"
+    assert v2_data["verificationStatus"] == "TAILOR_VERIFIED"
 
     # Get latest measurements for product should show S (v2) and L (v1)
     resp_all = await auth_client.get("/v1/products/PROD-TEE/measurements")
@@ -309,3 +310,105 @@ async def test_import_validation_failures(auth_client: AsyncClient) -> None:
     assert len(warnings) >= 1
     prog_warn = [w for w in warnings if "Non-monotonic size progression" in w["message"]][0]
     assert "PROD-PROG" in prog_warn["message"]
+
+
+@pytest.mark.anyio
+async def test_direct_product_measurement_rejects_impossible_values(
+    auth_client: AsyncClient,
+) -> None:
+    """Direct JSON ingestion must enforce the same hard bounds as bulk import."""
+    payload = {
+        "category": "MEN_SHIRT",
+        "variants": [
+            {
+                "variantId": "BAD-M",
+                "labelSize": "M",
+                "fitType": "REGULAR",
+                "fabricStretch": "NONE",
+                "measurements": {"chest": 950.0},
+            }
+        ],
+    }
+
+    resp = await auth_client.post("/v1/products/PROD-BAD-DIRECT/measurements", json=payload)
+
+    assert resp.status_code == 400
+    data = resp.json()
+    assert data["error"]["code"] == "INVALID_GARMENT_MEASUREMENTS"
+    assert "impossible value" in data["error"]["message"]
+
+
+@pytest.mark.anyio
+async def test_direct_product_measurement_rejects_missing_required_measurement(
+    auth_client: AsyncClient,
+) -> None:
+    """Direct JSON ingestion must reject category-critical missing measurements."""
+    payload = {
+        "category": "MEN_SHIRT",
+        "variants": [
+            {
+                "variantId": "NO-CHEST-M",
+                "labelSize": "M",
+                "fitType": "REGULAR",
+                "fabricStretch": "NONE",
+                "measurements": {"length": 74.0},
+            }
+        ],
+    }
+
+    resp = await auth_client.post("/v1/products/PROD-MISSING-DIRECT/measurements", json=payload)
+
+    assert resp.status_code == 400
+    data = resp.json()
+    assert data["error"]["code"] == "INVALID_GARMENT_MEASUREMENTS"
+    assert "Missing required measurement 'chest'" in data["error"]["message"]
+
+
+@pytest.mark.anyio
+async def test_variant_ids_are_scoped_to_product(auth_client: AsyncClient) -> None:
+    """Merchant-local variant IDs like M can repeat across products."""
+    payload = {
+        "category": "TSHIRT",
+        "variants": [
+            {
+                "variantId": "M",
+                "labelSize": "M",
+                "fitType": "REGULAR",
+                "fabricStretch": "NONE",
+                "measurements": {"chest": 102.0},
+            }
+        ],
+    }
+
+    first = await auth_client.post("/v1/products/PROD-LOCAL-A/measurements", json=payload)
+    second = await auth_client.post("/v1/products/PROD-LOCAL-B/measurements", json=payload)
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+    assert first.json()[0]["variantId"] == "M"
+    assert second.json()[0]["variantId"] == "M"
+
+
+@pytest.mark.anyio
+async def test_persisted_verification_status_can_raise_confidence(
+    auth_client: AsyncClient,
+) -> None:
+    """Stored product measurements can carry tailor verification metadata."""
+    payload = {
+        "category": "MEN_SHIRT",
+        "variants": [
+            {
+                "variantId": "VERIFIED-M",
+                "labelSize": "M",
+                "fitType": "REGULAR",
+                "fabricStretch": "NONE",
+                "verificationStatus": "TAILOR_VERIFIED",
+                "measurements": {"chest": 106.0},
+            }
+        ],
+    }
+
+    resp = await auth_client.post("/v1/products/PROD-VERIFIED/measurements", json=payload)
+
+    assert resp.status_code == 201
+    assert resp.json()[0]["verificationStatus"] == "TAILOR_VERIFIED"

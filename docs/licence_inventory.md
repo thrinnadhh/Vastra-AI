@@ -1,7 +1,7 @@
 # Licence Inventory
 
 > **Status**: Pre-integration review. No model weights have been downloaded.
-> Last updated: 2026-07-09 (Milestone 1)
+> Last updated: 2026-07-10 (Sprint 5)
 
 This document tracks licence status for all AI models, weights, datasets, and critical dependencies before they are integrated into the Vastra AI Service.
 
@@ -98,6 +98,23 @@ Before integrating any component:
 
 ---
 
+## Sprint 5 Body Measurement PoC Licence Review
+
+The still-image body measurement PoC uses a geometric/statistical estimator implemented in this repository. It does **not** integrate rembg, U2-Net, SAM, a body-measurement model, downloaded segmentation weights, or third-party training data.
+
+| Component | Repository Licence | Weight Licence | Training Data Restrictions | Commercial Use | Decision |
+|-----------|--------------------|----------------|----------------------------|----------------|----------|
+| Geometric silhouette estimator (`app/measurements/estimator.py`) | Proprietary in-repo service code | No model weights used | No training data used | OK for internal PoC | Integrated |
+| OpenCV image processing | Apache 2.0 | No model weights used | No training data used | OK | Integrated |
+| Pillow image validation/decode support | HPND | No model weights used | No training data used | OK | Integrated |
+| NumPy numeric calculations | BSD-3-Clause | No model weights used | No training data used | OK | Integrated |
+| rembg / U2-Net segmentation | Pending review | Pending review | Unknown | UNKNOWN | Not integrated |
+| Segment Anything Model | Pending review | Pending review | Review Meta terms before use | UNKNOWN | Not integrated |
+
+**Commercial-use constraint**: Do not replace the geometric segmentation/measurement path with a model-backed component until repository licence, model-weight licence, and training-data restrictions are recorded here. Components with unclear commercial rights must remain disabled.
+
+---
+
 ## Decision Log
 
 | Date | Decision | Rationale |
@@ -105,6 +122,7 @@ Before integrating any component:
 | 2026-07-09 | No model downloads in Milestone 1 | Foundation first; licence review required |
 | 2026-07-09 | MediaPipe selected for pose (pending confirm) | Apache 2.0, CPU-friendly |
 | 2026-07-09 | FASHN VTON v1.5 deferred to Milestone 5 | Licence review incomplete |
+| 2026-07-10 | Sprint 5 measurement PoC uses no segmentation/model weights | Avoids unclear commercial-use licences for measurement and segmentation models |
 
 ---
 
@@ -114,6 +132,7 @@ Before integrating any component:
 - [ ] All model weight licences verified
 - [ ] MediaPipe licence re-confirmed at package version
 - [ ] Segmentation model licence verified
+- [x] Sprint 5 geometric measurement PoC uses no external model weights
 - [ ] No GPL-locked dependencies in inference path
 - [ ] `scripts/validate_licences.py` passes
 - [ ] Legal sign-off on `docs/model_card.md`
