@@ -33,7 +33,7 @@ data/
 *.db
 
 # Models (downloaded weights)
-models/
+/models/
 *.onnx
 *.pt
 *.pth

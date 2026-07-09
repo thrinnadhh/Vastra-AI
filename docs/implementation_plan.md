@@ -59,22 +59,21 @@
 
 ---
 
-## Milestone 3 — Fit Engine
+## Milestone 3 — Fit Passport ✅ (Current)
 
-**Goal**: Deterministic, rules-based size recommendation.
+**Goal**: Store, validate and version customer body measurements and fit preferences.
 
-| Task | Details |
-|------|---------|
-| Fit Passport schemas | Accept verified measurements with version + source |
-| Product measurement schemas | Per-variant garment dimensions |
-| Category rules | `configs/fit_rules.yaml` — ease allowances per category + fit type |
-| Size ranking | Compare target vs actual garment measurements |
-| Regional fit | Per-region status (GOOD, TIGHT, SLIGHTLY_LONG, etc.) |
-| Confidence + explanations | Human-readable reasons |
-| API route | `POST /v1/fit/recommendations` |
-| Tests | Deterministic chest 98 cm → L recommendation fixture |
+| Task | Status | Details |
+|------|--------|---------|
+| Fit Passport DB models | Done | SQLAlchemy models for fit profiles, versions, measurements, and preferences |
+| Database migrations | Done | Alembic migrations with indexes |
+| Sizing bounds validation | Done | Range checks for realistic body measurements |
+| Category requirements | Done | required measurements checked per category |
+| API endpoints | Done | Get latest/history versions, create version, soft-delete/anonymize |
+| API auth | Done | X-API-Key verification |
+| Tests | Done | Negative measurements, inches to cm unit conversions, GDPR anonymization, etc. |
 
-**Exit criteria**: Fit recommendation in < 200 ms; no recommendation when critical inputs missing.
+**Exit criteria**: Fit Passport versions are immutable; GDPR compliance met; all tests pass.
 
 ---
 

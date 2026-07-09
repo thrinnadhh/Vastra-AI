@@ -141,16 +141,13 @@ Product categories (e.g. `MEN_SHIRT`, `JEANS`) map to try-on model categories (`
 - **Rule versions**: Fit and alteration rules versioned in `rule_versions` table
 - Every prediction stores model version, rule version, and input quality scores for audit
 
-## Milestone 2 Scope (Current)
+## Milestone 3 Scope (Current)
 
-This milestone establishes the service foundation and completes CPU-based image validation:
+This milestone delivers the Fit Passport module:
 
-- Repository structure, Docker Compose, and developer documentation
-- FastAPI application with `/health` and `/ready` endpoints
-- Thread-pool offloading for CPU-heavy image validation tasks
-- Security filters checking upload size, magic bytes, dimensions, and decompression bombs
-- Local and S3-compatible object storage backends
-- Checksum validation for the MediaPipe pose model
-- Robust test suite with automated GitHub Actions CI
+- Database models and migrations for `fit_profiles`, `fit_profile_versions`, `body_measurements`, and `fit_preferences`.
+- Secure versioning API endpoints preserving immutable sizing histories under `/v1/fit-passports`.
+- Sizing measurement range validations and clothing category requirement configs.
+- Anonymization and soft-delete endpoints ensuring GDPR compliance.
 
 Fit recommendation, alteration, body measurement estimation, and try-on models/jobs are deferred to later milestones.

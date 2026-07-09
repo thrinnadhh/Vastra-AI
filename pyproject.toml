@@ -86,3 +86,8 @@ warn_required_dynamic_aliases = true
 [tool.coverage.run]
 source = ["app"]
 omit = ["app/tryon/*", "app/measurements/*"]
+
+[dependency-groups]
+dev = [
+    "aiosqlite>=0.22.1",
+]
