@@ -21,6 +21,7 @@ from app.models.domain import (
     FitPreferenceType,
     GarmentCategory,
     MeasurementSource,
+    TryOnJobStatus,
 )
 from app.storage.database import Base
 
@@ -334,3 +335,40 @@ class MeasurementImportError(Base):
     job: Mapped[MeasurementImportJob] = relationship(
         "MeasurementImportJob", back_populates="errors"
     )
+
+
+class TryOnJobTable(Base):
+    """Virtual try-on job execution and cache record."""
+
+    __tablename__ = "tryon_jobs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    status: Mapped[TryOnJobStatus] = mapped_column(Enum(TryOnJobStatus), nullable=False)
+    customer_image_key: Mapped[str] = mapped_column(String(512), nullable=False)
+    garment_image_key: Mapped[str] = mapped_column(String(512), nullable=False)
+    customer_image_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    garment_image_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    category: Mapped[str] = mapped_column(String(50), nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
+    result_image_key: Mapped[str | None] = mapped_column(String(512), nullable=True)
+
+    provider: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    model_version: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    preprocessing_version: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    inference_duration: Mapped[float | None] = mapped_column(Float, nullable=True)
+    quality_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    warnings: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+
+    error_code: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=lambda: datetime.now(UTC), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+        nullable=False,
+    )
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
