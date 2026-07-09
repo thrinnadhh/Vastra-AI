@@ -117,7 +117,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Versioned API routes (stubs for future milestones)
     api_prefix = resolved_settings.api_prefix
-    app.include_router(validation.router, prefix=api_prefix)
+    app.include_router(validation.customer_router, prefix=api_prefix)
+    app.include_router(validation.garment_router, prefix=api_prefix)
     app.include_router(measurements.router, prefix=api_prefix)
     app.include_router(fit.router, prefix=api_prefix)
     app.include_router(alterations.router, prefix=api_prefix)

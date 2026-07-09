@@ -1,0 +1,22 @@
+# Image validation thresholds — Milestone 2
+version: "validation-v0.1"
+
+customer:
+  min_width: 480
+  min_height: 720
+  min_person_height_ratio: 0.55
+  max_person_height_ratio: 0.95
+  min_visibility: 0.5
+  blur_variance_threshold: 45.0
+  min_brightness: 45.0
+  max_brightness: 220.0
+  front_facing_shoulder_delta_max: 0.18
+  torso_arm_overlap_max: 0.35
+
+garment:
+  min_width: 400
+  min_height: 400
+  min_garment_area_ratio: 0.15
+  max_edge_touch_ratio: 0.85
+  max_background_edge_density: 0.12
+  min_color_variance: 200.0
