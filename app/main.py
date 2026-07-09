@@ -16,6 +16,7 @@ from app.api.routes import (
     alterations,
     fit,
     fit_passport,
+    garment_routes,
     health,
     measurements,
     tryon,
@@ -124,6 +125,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(fit.router, prefix=api_prefix)
     app.include_router(alterations.router, prefix=api_prefix)
     app.include_router(fit_passport.router, prefix=api_prefix)
+    app.include_router(garment_routes.router, prefix=api_prefix)
     app.include_router(tryon.router, prefix=api_prefix)
 
     @app.get("/metrics", include_in_schema=False)

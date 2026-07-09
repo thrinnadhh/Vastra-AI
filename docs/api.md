@@ -85,3 +85,91 @@ All Fit Passport endpoints require an active `X-API-Key` header for service-to-s
 ### `DELETE /v1/fit-passports/{userId}`
 - **Description**: Soft-deletes the profile (`is_deleted = True`) and anonymizes the `user_id` to comply with GDPR privacy regulations while preserving measurement data for audit and sizing analytics.
 - **Response**: `204 No Content`.
+
+---
+
+## Garment Measurement Module (Sprint 2)
+
+All Garment Measurement endpoints require an active `X-API-Key` header.
+
+### `POST /v1/products/{productId}/measurements`
+- **Description**: Create or update garment measurements for a product's size variants.
+- **Request JSON**:
+  ```json
+  {
+    "category": "TSHIRT",
+    "variants": [
+      {
+        "variantId": "VAR-TEE-S",
+        "labelSize": "S",
+        "fitType": "SLIM",
+        "fabric": "Cotton",
+        "fabricStretch": "MEDIUM",
+        "merchantReference": "TEE-S-REF",
+        "measurements": {
+          "chest": 96.0,
+          "length": 68.0
+        },
+        "alterationLimits": {
+          "waistMin": -1.0,
+          "waistMax": 1.0
+        }
+      }
+    ]
+  }
+  ```
+- **Response**: Array of `VariantMeasurementResponse` objects.
+
+### `GET /v1/products/{productId}/measurements`
+- **Description**: Retrieve the latest version of measurements for each variant of a product.
+- **Response**: Array of `VariantMeasurementResponse` objects.
+
+### `GET /v1/products/{productId}/variants/{variantId}/measurements`
+- **Description**: Retrieve the latest measurements for a specific variant.
+- **Response**: `VariantMeasurementResponse` object.
+
+### `POST /v1/products/{productId}/variants/{variantId}/measurements/versions`
+- **Description**: Append a new measurement version to a specific variant, incrementing the version number.
+- **Request JSON**:
+  ```json
+  {
+    "source": "TAILOR_MEASURE",
+    "measurements": {
+      "chest": 97.0,
+      "length": 68.5
+    },
+    "alterationLimits": {
+      "waistMin": -1.0,
+      "waistMax": 1.0
+    }
+  }
+  ```
+- **Response**: `VariantMeasurementResponse` object.
+
+### `POST /v1/products/measurements/import`
+- **Description**: Bulk import garment measurements from a CSV or Excel file. Automatically converts inches (`IN`) to centimeters (`CM`), performs size progression quality checks, and returns row-level errors and warnings.
+- **Request**: Multipart Form Data containing `file` (UploadFile).
+- **Response JSON**:
+  ```json
+  {
+    "jobId": "job-uuid-1234",
+    "status": "COMPLETED",
+    "totalRows": 10,
+    "successRows": 8,
+    "errorRows": 2,
+    "errors": [
+      {
+        "row": 3,
+        "field": "variantId",
+        "message": "Variant ID is required."
+      }
+    ],
+    "warnings": [
+      {
+        "row": 5,
+        "field": "labelSize",
+        "message": "Product 'P-1': Non-monotonic size progression: Size 'XL' has smaller chest than size 'L'."
+      }
+    ]
+  }
+  ```

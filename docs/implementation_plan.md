@@ -77,7 +77,24 @@
 
 ---
 
-## Milestone 4 — Alteration Engine
+## Milestone 4 — Garment Measurements ✅ (Current)
+
+**Goal**: Ingest and validate actual garment measurements for product-size variants.
+
+| Task | Status | Details |
+|------|--------|---------|
+| Product & variant DB models | Done | SQLAlchemy models for products, variants, versions, measurements, and limits |
+| Database migrations | Done | Alembic migration script for variant tables and import job logs |
+| Real measurements validation | Done | Structural checks for positive values, range bounds, and critical fields |
+| Bulk CSV/Excel importer | Done | Parses CSV/Excel, converts units (inches to cm), handles row-level errors |
+| Quality warning checks | Done | Detects size progression errors, abnormal sleeve increases, same sizing outliers |
+| API endpoints | Done | Get/Create product measurements, variant versioning, bulk import endpoint |
+
+**Exit criteria**: Measurements stored per variant; versions are immutable; bulk import returns row-level error/warning logs; all tests pass.
+
+---
+
+## Milestone 4b — Alteration Engine
 
 **Goal**: Post-size-selection alteration suggestions with feasibility checks.
 

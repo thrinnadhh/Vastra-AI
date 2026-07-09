@@ -31,3 +31,20 @@ class JobStatus(StrEnum):
     RUNNING = "RUNNING"
     SUCCESS = "SUCCESS"
     FAILED = "FAILED"
+
+
+class FabricStretchType(StrEnum):
+    NONE = "NONE"
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+
+
+class GarmentCategory(StrEnum):
+    MEN_SHIRT = "MEN_SHIRT"
+    TSHIRT = "TSHIRT"
+    MEN_KURTA = "MEN_KURTA"
+    WOMEN_KURTI = "WOMEN_KURTI"
+    SIMPLE_DRESS = "SIMPLE_DRESS"
+    TROUSERS = "TROUSERS"
+    JEANS = "JEANS"
