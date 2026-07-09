@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 REQUIRED_CHECKS = [
-    ("FASHN VTON v1.5", "PENDING REVIEW"),
-    ("MediaPipe Pose", "LIKELY OK — Apache 2.0"),
+    ("FASHN VTON v1.5", "OK — Apache 2.0"),
+    ("MediaPipe Pose", "OK — Apache 2.0"),
     ("OpenCV", "OK — Apache 2.0"),
 ]
 

@@ -25,10 +25,10 @@ Before integrating any component:
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Repository licence | **PENDING REVIEW** | https://github.com/fashn-AI/ — verify before download |
-| Model weight licence | **PENDING REVIEW** | Check Hugging Face / model card terms |
-| Commercial use | **UNKNOWN** | Do not deploy commercially until verified |
-| Replacement path | IDM-VTON, OOTDiffusion (review separately) |
+| Repository licence | **OK — Apache 2.0** | https://github.com/fashn-AI/fashn-vton-1.5 |
+| Model weight licence | **OK — Apache 2.0** | https://huggingface.co/fashn-ai/fashn-vton-1.5 |
+| Commercial use | **OK** | Apache 2.0 permits commercial use |
+| Replacement path | IDM-VTON, OOTDiffusion |
 
 **Action**: Run `scripts/validate_licences.py` before Milestone 5 integration.
 
